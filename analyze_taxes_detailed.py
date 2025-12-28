@@ -40,10 +40,8 @@ def get_quarter(date_str):
         return 'Unknown'
 
     year = dt.year
-    # For robust handling across years, we might want to include year in key, 
-    # but user request implies 2025 context. We'll return key like "2025-Q1"
     
-    # IRS Estimated Tax Periods logic requested by user:
+    # IRS Estimated Tax Periods logic:
     # 3/31, 5/31, 8/31, 12/31
     
     md = (dt.month, dt.day)
@@ -566,5 +564,5 @@ if __name__ == "__main__":
     parser.add_argument('--year', type=int, default=2025, help='Tax Year to analyze (default: 2025)')
     args = parser.parse_args()
 
-    csv_files = glob.glob('/home/nat/code/robinhood/*.csv')
+    csv_files = glob.glob('./*.csv')
     analyze_taxes(csv_files, target_year=args.year)

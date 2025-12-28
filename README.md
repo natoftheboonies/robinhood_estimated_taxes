@@ -52,6 +52,8 @@ For options that are simply traded (not assigned):
 *   **Open Positions**: Premium from open positions is treated as "Unrealized" and excluded from taxable income until closed.
 
 ## Disclaimer
+Built with Antigravity (Gemini 3 Pro (Low)).
+
 **I am a script, not a CPA.** This tool provides an estimate based on cash flow logic and standard tax principles for options. It does not account for:
 *   Wash Sale Rules (complex disallowed loss logic).
 *   Straddles or complex multi-leg option strategies.
