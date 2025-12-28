@@ -3,16 +3,23 @@
 This script analyzes Robinhood transaction export CSVs to estimate quarterly income and capital gains for tax purposes.
 
 ## Usage
-Simply place your Robinhood CSV exports in the same directory and run:
+Simply place your Robinhood CSV exports in the same directory.
 
+**Analyze taxes for the current tax year (Default: 2025):**
 ```bash
 python3 analyze_taxes_detailed.py
+```
+
+**Analyze a specific tax year (e.g., 2024):**
+```bash
+python3 analyze_taxes_detailed.py --year 2024
 ```
 
 The script will:
 1.  **Find all CSV files** in the directory.
 2.  **Deduplicate transactions** (in case you downloaded overlapping reports).
-3.  **Output a standardized table** for each tax quarter.
+3.  **Filter by Tax Year**: It calculates realized gains and income specifically for the requested year.
+4.  **Output a standardized table** for each tax quarter.
 
 ## Methodology
 
@@ -21,23 +28,28 @@ The script will:
 *   **Dividends**: Sums all transactions with code `CDIV` or `MDIV`.
 *   **Transfers**: (Ignored in Income Table) Tracks `ACH` or `WIRE` movements but excludes them from Taxable Income.
 
-### 2. Handling Options & Capital Gains
-The script attempts to replicate IRS rules for **Realized Gains**:
+### 2. Handling Stocks & Capital Gains
+The script utilizes a **FIFO (First-In, First-Out)** method for stock inventory to match Buy and Sell orders.
 
-*   **Closed Positions Only**: It only counts gain/loss when a position is fully closed (e.g., you sold a call and then bought it back, or it expired).
-    *   *Logic*: It groups transactions by Description (e.g., "AMD 1/23/2026 Call $150").
-    *   If the group contains a "Closing" event (`BTC`, `STC`, `OEXP`), the net cash flow is treated as **Realized Capital Gain/Loss**.
-    *   The **Tax Quarter** is determined by the date of the *closing transaction*.
+*   **Stock Assignments**:
+    *   **Put Assignment**: If you are put stock (Buy), the premium received from the put option is **deducted** from your cost basis.
+    *   **Call Assignment**: If your stock is called away (Sell), the premium received from the call option is **added** to your sale proceeds.
+    *   *The script performs a two-pass analysis to find these historical assignments and apply them to the stock transactions automatically.*
 
-*   **Open Positions**:
-    *   If a series of transactions has no closing event, it is marked as `[OPEN POSITION]`.
-    *   The cash sitting in your account from these trades is labelled "Unrealized Cash" and is **NOT** included in the taxable income total for the current year.
+*   **Stock Sales**:
+    *   The script calculates Gain/Loss based on: `Proceeds (from CSV Amount) - Adjusted Cost Basis`.
+    *   By using the exact CSV `Amount` column, it accounts for regulatory fees and exact trade execution prices.
 
-*   **Assignments**:
-    *   If an option was assigned (`OASGN`), the premiums are **deferred**.
-    *   *Put Assignment*: Premium reduces the cost basis of the stock you bought.
-    *   *Call Assignment*: Premium increases the proceeds of the stock you sold.
-    *   These are listed separately under "ADJUSTMENTS" and are not included in the quarterly income totals (as they are part of the stock's eventual capital gain/loss).
+*   **"REC" Transactions**:
+    *   Transactions marked `REC` (Received), such as fractional shares from dividends or promos, are treated as acquisitions with a **$0.00 Cost Basis**.
+    *   When these shares are sold, they result in a 100% gain (minus fees) and are flagged in the report output.
+
+### 3. Handling Options (Pure Trading)
+For options that are simply traded (not assigned):
+
+*   **Closed Positions**: It only counts gain/loss when a position is fully closed (e.g., BTC, STC, OEXP).
+*   **Carry-over**: Positions opened in the current year but closed in a future year are identified as "Future Impact" items.
+*   **Open Positions**: Premium from open positions is treated as "Unrealized" and excluded from taxable income until closed.
 
 ## Disclaimer
 **I am a script, not a CPA.** This tool provides an estimate based on cash flow logic and standard tax principles for options. It does not account for:
