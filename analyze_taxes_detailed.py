@@ -85,7 +85,7 @@ def analyze_taxes(file_paths, target_year=2025):
     quarterly_data = defaultdict(lambda: defaultdict(float))
     
     # Codes
-    interest_codes = {'INT', 'GDBP'}
+    interest_codes = {'INT', 'GDBP', 'GMPC', 'GOLD', 'MISC'}
     dividend_codes = {'CDIV', 'MDIV'}
     slip_code = 'SLIP'
     transfer_codes = {'ACH', 'WIRE', 'DEPOSIT'} 
@@ -561,7 +561,7 @@ def analyze_taxes(file_paths, target_year=2025):
 if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser(description='Analyze Robinhood Tax Data')
-    parser.add_argument('--year', type=int, default=2025, help='Tax Year to analyze (default: 2025)')
+    parser.add_argument('--year', type=int, default=2026, help='Tax Year to analyze (default: 2026)')
     args = parser.parse_args()
 
     csv_files = glob.glob('./*.csv')
